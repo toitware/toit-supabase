@@ -519,7 +519,7 @@ class FilterLogical_ implements Filter:
     if negated and nested:
       prefix-string = "$(Filter.NOT).$op"
     else if negated and not nested:
-      prefix-string = "$(Filter.NOT)=$op"
+      prefix-string = "$(Filter.NOT).$op="
     else if not negated and nested:
       prefix-string = "$op"
     else:
