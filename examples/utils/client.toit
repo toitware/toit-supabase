@@ -22,6 +22,8 @@ instantiate-client -> supabase.Client
     print "Please set SUPABASE_URL and SUPABASE_ANON_KEY environment variables"
     exit 1
 
+  certificate-roots.install-common-trusted-roots
+
   return supabase.Client
       --uri=url
       --anon=anon
