@@ -12,18 +12,20 @@ See the [examples](examples) folder for examples of how to use this package.
 
 ``` toit
 import supabase
-import certificate_roots
+import certificate-roots
 
 main:
+  certificate-roots.install-common-trusted-roots
+
   // Create a client.
   // Ideally, you would also like to provide a local storage, so that
   // authentication tokens can be stored.
   // See the examples folder for an example of how to do this.
-  client := supabase.Client.tls
+  client := supabase.Client
       --uri="https://<project>.supabase.co"
       --anon="<anon_key>"
 
-  client.auth.sign_in --email="<email>" --password="<password>"
+  client.auth.sign-in --email="<email>" --password="<password>"
   rows := client.rest.select "<table>"
   rows.do:
     print it
