@@ -112,22 +112,33 @@ class Client:
   ```
   */
   ensure-authenticated [block]:
-    exception := null
+    reason/string := "Not logged in"
     if local-storage_.has-auth:
-      exception = catch:
+      parse-error := catch:
         session_ = Session_.from-json local-storage_.get-auth
-        if session_.has-expired --min-remaining=(Duration --m=20):
-          auth.refresh-token
-        return
-      // There was an exception.
-      // Clear the stored session, and run the block for a fresh authentication.
-      local-storage_.remove-auth
-    reason := ?
-    if exception:
-      reason = "Error while refreshing the authentication: $exception"
-    else:
-      reason = "Not logged in"
+      if parse-error:
+        // The stored session is corrupt and will never work. Drop it.
+        local-storage_.remove-auth
+        session_ = null
+        reason = "Error while reading the stored authentication: $parse-error"
+      else:
+        if not session_.has-expired --min-remaining=(Duration --m=20):
+          return
+        refresh-error := catch: auth.refresh-token
+        if not refresh-error: return
+        // The refresh failed. Only log the user out if the server rejected the
+        // refresh token. Other errors (the device is offline, too many requests, ...)
+        // must not discard the session, since it may still work later.
+        if is-rejected_ refresh-error:
+          local-storage_.remove-auth
+          session_ = null
+        reason = "Error while refreshing the authentication: $refresh-error"
     block.call reason
+
+  /** Whether the $error means that the server didn't accept the credentials. */
+  static is-rejected_ error/any -> bool:
+    if error is not string: return false
+    return ["400", "401", "403"].any: error.starts-with "FAILED: $it "
 
   close -> none:
     if not http-client_: return

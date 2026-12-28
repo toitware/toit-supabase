@@ -2,5 +2,8 @@ dependencies:
   host:
     url: github.com/toitlang/pkg-host
     version: ^1.16.2
+  http:
+    url: github.com/toitlang/pkg-http
+    version: ^2.9.0
   supabase:
     path: ..
